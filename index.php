@@ -8,6 +8,13 @@ $userEmail  = $_SESSION['user_email'] ?? '';
 $joinMessage = $_SESSION['join_message'] ?? null;
 unset($_SESSION['join_message']);
 
+// Читаем меню
+$menuFile = __DIR__ . '/data/menu.json';
+$menu = [];
+if (file_exists($menuFile)) {
+    $menu = json_decode(file_get_contents($menuFile), true) ?: [];
+}
+
 $eventsFile = __DIR__ . '/data/events.json';
 $events = [];
 if (file_exists($eventsFile)) {
@@ -38,14 +45,19 @@ if (file_exists($eventsFile)) {
 <?php endif; ?>
 </div>
 
+<!-- Динамическое меню -->
 <div class="top-buttons">
-    <button>Кнопка 1</button>
-    <button>Кнопка 2</button>
-    <button>Кнопка 3</button>
-    <button>Кнопка 4</button>
+    <?php foreach ($menu as $item): ?>
+        <a href="<?= $item['id'] === 'home' ? 'index.php' : 'category.php?id=' . htmlspecialchars($item['id']) ?>" 
+           class="nav-link <?= $item['id'] === 'home' ? 'active-tab' : '' ?>">
+            <?= htmlspecialchars($item['title']) ?>
+        </a>
+    <?php endforeach; ?>
 </div>
 
 <div class="panels">
+    <h2 style="color:#fff; text-align:center; margin-bottom: 10px;">Все мероприятия</h2>
+
     <?php if ($joinMessage): ?>
         <div class="message <?= $joinMessage['type'] ?>" style="width: 90%; max-width: 900px; margin-bottom: 0;">
             <?= $joinMessage['type'] === 'success' ? '✅' : '⚠️' ?> <?= htmlspecialchars($joinMessage['text']) ?>
@@ -69,9 +81,7 @@ if (file_exists($eventsFile)) {
                 <?php if (!empty($event['tasks'])): ?>
                     <div class="event-tasks">
                         <p><b>Требуются участники:</b></p>
-                        
                         <?php 
-                        // Ищем, записан ли пользователь на КАКУЮ-ЛИБО задачу в этом событии
                         $userJoinedTaskIndex = null;
                         if ($isLoggedIn) {
                             foreach ($event['tasks'] as $i => $t) {
@@ -82,7 +92,6 @@ if (file_exists($eventsFile)) {
                             }
                         }
                         ?>
-
                         <ul class="task-list">
                             <?php foreach ($event['tasks'] as $index => $task): ?>
                                 <?php 
@@ -99,24 +108,19 @@ if (file_exists($eventsFile)) {
                                     <div class="task-action">
                                         <?php if (!$isLoggedIn): ?>
                                             <a href="login.php" class="join-btn" style="background:#6b7280;">Войдите чтобы записаться</a>
-                                        
                                         <?php elseif ($isThisTaskJoined): ?>
                                             <div style="display:flex; gap:8px; align-items:center;">
                                                 <span class="joined-badge">✅ Вы записаны</span>
-                                                <form action="leave_event.php" method="POST" onsubmit="return confirm('Вы уверены, что хотите отписаться от этой задачи?');">
+                                                <form action="leave_event.php" method="POST" onsubmit="return confirm('Вы уверены, что хотите отписаться?');">
                                                     <input type="hidden" name="event_id" value="<?= htmlspecialchars($event['id']) ?>">
                                                     <input type="hidden" name="task_index" value="<?= $index ?>">
                                                     <button type="submit" class="leave-btn">Отписаться</button>
                                                 </form>
                                             </div>
-                                        
                                         <?php elseif ($userJoinedTaskIndex !== null): ?>
-                                            <!-- Пользователь записан на другую задачу -->
                                             <span class="disabled-badge">Вы уже заняты в другой задаче</span>
-                                        
                                         <?php elseif ($spotsLeft <= 0): ?>
                                             <span class="full-badge">Мест нет</span>
-                                        
                                         <?php else: ?>
                                             <form action="join_event.php" method="POST">
                                                 <input type="hidden" name="event_id" value="<?= htmlspecialchars($event['id']) ?>">

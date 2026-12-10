@@ -776,3 +776,27 @@ body {
     border: 1px dashed #d1d5db;
     display: inline-block;
 }
+/* ===== Динамическое меню (ссылки вместо кнопок) ===== */
+.nav-link {
+    padding: 8px 22px;
+    font-size: 15px;
+    font-weight: 600;
+    border: 1px solid #3b82f6;
+    background: #3b82f6;
+    color: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.nav-link:hover {
+    background: #2563eb;
+}
+
+.nav-link.active-tab {
+    background: #1e3a8a; /* Темно-синий для активной вкладки */
+    border-color: #1e3a8a;
+    box-shadow: inset 0 3px 5px rgba(0,0,0,0.2);
+}

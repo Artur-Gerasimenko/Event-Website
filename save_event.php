@@ -13,6 +13,8 @@ $description = trim($_POST['description'] ?? '');
 $event_date = trim($_POST['event_date'] ?? '');
 $event_time = trim($_POST['event_time'] ?? '');
 $location = trim($_POST['location'] ?? '');
+$category_id = trim($_POST['category_id'] ?? ''); // <--- ДОБАВИТЬ ЭТУ СТРОКУ
+
 
 if ($title === '' || $description === '' || $event_date === '' || $event_time === '' || $location === '') {
     die('Заполните все обязательные поля.');
@@ -45,6 +47,7 @@ if (file_exists($eventsFile)) {
 // Добавляем новое событие
 $events[] = [
     'id' => time(),
+    'category_id' => $category_id, // <--- ДОБАВИТЬ
     'title' => $title,
     'description' => $description,
     'event_date' => $event_date,

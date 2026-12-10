@@ -55,7 +55,6 @@
                 "name": "на входе",
                 "count": 10,
                 "joined": [
-                    "arturatest56@gmail.com",
                     "arturcedjs@gmail.com",
                     "blabla@gmail.com"
                 ]
@@ -71,6 +70,65 @@
                 "joined": []
             }
         ],
-        "created_at": "10.12.2026 16:13"
+        "created_at": "10.12.2026 16:13",
+        "category_id": "1796918536"
+    },
+    {
+        "id": 1796917598,
+        "category_id": "1",
+        "title": "дом утех",
+        "description": "ссссср",
+        "event_date": "2026-12-25",
+        "event_time": "04:59",
+        "location": "дгту",
+        "tasks": [
+            {
+                "name": "на входе",
+                "count": 5
+            },
+            {
+                "name": "85",
+                "count": 9
+            },
+            {
+                "name": "45",
+                "count": 9
+            }
+        ],
+        "created_at": "10.12.2026 16:46"
+    },
+    {
+        "id": 1796917976,
+        "category_id": "2",
+        "title": "дом потех",
+        "description": "ж",
+        "event_date": "2026-12-13",
+        "event_time": "05:55",
+        "location": "дгту",
+        "tasks": [
+            {
+                "name": "5",
+                "count": 5,
+                "joined": []
+            }
+        ],
+        "created_at": "10.12.2026 16:52"
+    },
+    {
+        "id": 1796918699,
+        "category_id": null,
+        "title": "cgkdtkdsdddlldlddldl",
+        "description": "fyutukdtudtudld",
+        "event_date": "2026-12-15",
+        "event_time": "04:56",
+        "location": "дгту",
+        "tasks": [
+            {
+                "name": "на входе",
+                "count": 89,
+                "joined": []
+            }
+        ],
+        "created_at": "10.12.2026 17:04"
     }
 ]

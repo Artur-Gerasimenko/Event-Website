@@ -11,6 +11,7 @@ $description = trim($_POST['description'] ?? '');
 $event_date = trim($_POST['event_date'] ?? '');
 $event_time = trim($_POST['event_time'] ?? '');
 $location = trim($_POST['location'] ?? '');
+$category_id = trim($_POST['category_id'] ?? ''); // Получаем ID новой вкладки
 
 if ($id !== '' && $title !== '' && $event_date !== '') {
     $eventsFile = __DIR__ . '/data/events.json';
@@ -35,9 +36,9 @@ if ($id !== '' && $title !== '' && $event_date !== '') {
         for ($i = 0; $i < count($task_names); $i++) {
             if (trim($task_names[$i]) !== '' && !empty($task_counts[$i])) {
                 $newTaskName = trim($task_names[$i]);
-                $joinedUsers = []; // По умолчанию пусто
+                $joinedUsers = []; 
 
-                // Если задача с таким же названием была раньше — переносим туда записавшихся
+                // Переносим записавшихся, если название задачи не менялось
                 foreach ($oldTasks as $oldTask) {
                     if ($oldTask['name'] === $newTaskName) {
                         $joinedUsers = $oldTask['joined'] ?? [];
@@ -48,7 +49,7 @@ if ($id !== '' && $title !== '' && $event_date !== '') {
                 $tasks[] = [
                     'name' => $newTaskName,
                     'count' => (int)$task_counts[$i],
-                    'joined' => $joinedUsers // Сохраняем массив записавшихся
+                    'joined' => $joinedUsers 
                 ];
             }
         }
@@ -62,6 +63,7 @@ if ($id !== '' && $title !== '' && $event_date !== '') {
                 $event['event_time'] = $event_time;
                 $event['location'] = $location;
                 $event['tasks'] = $tasks;
+                $event['category_id'] = $category_id; // <--- ГЛАВНАЯ СТРОКА: обновляем вкладку
                 break;
             }
         }
