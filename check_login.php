@@ -36,6 +36,7 @@ foreach ($xml->Worksheet->Table->Row as $row) {
         $cells[] = (string)$cell->Data;
     }
     // Пропускаем заголовок
+    
     if (isset($cells[0]) && $cells[0] === 'Дата') continue;
 
     // 7 = Email, 8 = Пароль
@@ -45,6 +46,12 @@ foreach ($xml->Worksheet->Table->Row as $row) {
 
         $_SESSION['user_email'] = $cells[7];
         $_SESSION['user_name']  = $cells[1];
+                // --- НАЧАЛО ПРОВЕРКИ НА АДМИНА ---
+        // Замените admin@mail.ru на вашу реальную почту, с которой будете заходить
+        if (mb_strtolower($cells[7]) === 'arturatest56@gmail.com') {
+            $_SESSION['is_admin'] = true;
+        }
+        // --- КОНЕЦ ПРОВЕРКИ ---
         $_SESSION['user_data']  = [
             'date'       => $cells[0],
             'name'       => $cells[1],

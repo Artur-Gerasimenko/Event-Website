@@ -1,32 +1,32 @@
 * {
-box-sizing: border-box;
-margin: 0;
-padding: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 body {
-font-family: Arial, sans-serif;
-background: #2B233E;
-min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: #2B233E;
+    min-height: 100vh;
 }
 
 /* ===== Блок кнопок входа/регистрации/кабинета в правом верхнем углу ===== */
 .auth-buttons {
-position: fixed;
-top: 16px;
-right: 20px;
-z-index: 20;
-display: flex;
-gap: 10px;
+    position: fixed;
+    top: 16px;
+    right: 20px;
+    z-index: 20;
+    display: flex;
+    gap: 10px;
 }
 .register-btn, .login-btn, .account-btn, .logout-btn {
-padding: 10px 22px;
-color: #fff;
-text-decoration: none;
-border-radius: 6px;
-font-size: 15px;
-font-weight: 600;
-box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-transition: background 0.2s;
+    padding: 10px 22px;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    transition: background 0.2s;
 }
 .register-btn { background: #10b981; }
 .register-btn:hover { background: #059669; }
@@ -39,68 +39,75 @@ transition: background 0.2s;
 
 /* ===== Кнопка "В главное меню" ===== */
 .back-btn {
-position: fixed;
-top: 16px;
-left: 20px;
-z-index: 20;
-padding: 10px 22px;
-background: #6b7280;
-color: #fff;
-text-decoration: none;
-border-radius: 6px;
-font-size: 15px;
-font-weight: 600;
-box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-transition: background 0.2s;
+    position: fixed;
+    top: 16px;
+    left: 20px;
+    z-index: 20;
+    padding: 10px 22px;
+    background: #6b7280;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    transition: background 0.2s;
 }
 .back-btn:hover { background: #4b5563; }
 
 /* ===== Верхний ряд кнопок ===== */
 .top-buttons {
-position: sticky;
-top: 0;
-z-index: 10;
-display: flex;
-flex-direction: row;
-justify-content: center;
-align-items: center;
-gap: 12px;
-padding: 14px 0;
-background: #7560A9;
-box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start; /* Прижимаем кнопки влево */
+    align-items: center;
+    gap: 12px;
+    /* Слева отступ 20px, справа 320px (чтобы освободить место для кнопок Войти/Регистрация) */
+    padding: 14px 320px 14px 20px; 
+    background: #7560A9;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    overflow-x: auto; /* Если экран узкий, появится прокрутка */
+    white-space: nowrap; /* Запрещаем кнопкам переноситься на новую строку */
+}
+/* Скрываем некрасивый скроллбар, если он появится */
+.top-buttons::-webkit-scrollbar { 
+    display: none; 
 }
 .top-buttons button {
-padding: 8px 22px;
-font-size: 15px;
-border: 1px solid #3b82f6;
-background: #3b82f6;
-color: #fff;
-border-radius: 6px;
-cursor: pointer;
-transition: background 0.2s;
+    padding: 8px 22px;
+    font-size: 15px;
+    border: 1px solid #3b82f6;
+    background: #3b82f6;
+    color: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
 }
 .top-buttons button:hover { background: #2563eb; }
 
 /* ===== Панели ===== */
 .panels {
-display: flex;
-flex-direction: column;
-align-items: center;
-gap: 24px;
-padding: 30px 20px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 30px 20px 60px;
 }
 .panel {
-width: 90%;
-max-width: 900px;
-height: 420px;
-background: #ffffff;
-border-radius: 12px;
-box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-display: flex;
-justify-content: center;
-align-items: center;
-font-size: 22px;
-color: #333;
+    width: 90%;
+    max-width: 900px;
+    height: 420px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 22px;
+    color: #333;
 }
 .panel:nth-child(1) { background: #e0f2fe; }
 .panel:nth-child(2) { background: #fef3c7; }
@@ -110,176 +117,662 @@ color: #333;
 
 /* ===== Контейнер формы ===== */
 .register-container {
-max-width: 480px;
-margin: 90px auto 40px;
-padding: 30px;
-background: #fff;
-border-radius: 12px;
-box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    max-width: 480px;
+    margin: 90px auto 40px;
+    padding: 30px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
 }
 .register-container h1 {
-text-align: center;
-margin-bottom: 24px;
-color: #1f2937;
+    text-align: center;
+    margin-bottom: 24px;
+    color: #1f2937;
 }
 .register-container label {
-display: block;
-margin-bottom: 16px;
-font-size: 14px;
-color: #374151;
-font-weight: 500;
+    display: block;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: #374151;
+    font-weight: 500;
 }
 .register-container input,
 .register-container select {
-display: block;
-width: 100%;
-margin-top: 6px;
-padding: 10px 12px;
-font-size: 15px;
-border: 1px solid #d1d5db;
-border-radius: 6px;
-outline: none;
-transition: border-color 0.2s;
-background: #fff;
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 10px 12px;
+    font-size: 15px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.2s;
+    background: #fff;
 }
 .register-container input:focus,
 .register-container select:focus {
-border-color: #3b82f6;
+    border-color: #3b82f6;
 }
 
 /* ===== Индикатор шагов ===== */
 .step-indicator {
-display: flex;
-justify-content: space-between;
-margin-bottom: 24px;
-padding: 0 10px;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding: 0 10px;
 }
 .step-indicator .step {
-flex: 1;
-text-align: center;
-font-size: 20px;
-font-weight: 700;
-color: #d1d5db;
-position: relative;
-padding-bottom: 8px;
-border-bottom: 3px solid #e5e7eb;
+    flex: 1;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: #d1d5db;
+    position: relative;
+    padding-bottom: 8px;
+    border-bottom: 3px solid #e5e7eb;
 }
 .step-indicator .step span {
-display: block;
-font-size: 11px;
-font-weight: 500;
-margin-top: 2px;
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    margin-top: 2px;
 }
 .step-indicator .step.active {
-color: #3b82f6;
-border-bottom-color: #3b82f6;
+    color: #3b82f6;
+    border-bottom-color: #3b82f6;
 }
 
 /* ===== Кнопки ===== */
 .submit-btn {
-width: 100%;
-padding: 12px;
-font-size: 16px;
-font-weight: 600;
-background: #3b82f6;
-color: #fff;
-border: none;
-border-radius: 6px;
-cursor: pointer;
-transition: background 0.2s;
-margin-top: 8px;
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    background: #3b82f6;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 8px;
 }
 .submit-btn:hover { background: #2563eb; }
 
 .form-buttons {
-display: flex;
-gap: 10px;
-margin-top: 8px;
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
 }
 .form-buttons .submit-btn { flex: 2; margin-top: 0; }
 .back-step-btn {
-flex: 1;
-padding: 12px;
-font-size: 15px;
-font-weight: 600;
-background: #e5e7eb;
-color: #374151;
-border: none;
-border-radius: 6px;
-cursor: pointer;
-transition: background 0.2s;
+    flex: 1;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    background: #e5e7eb;
+    color: #374151;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
 }
 .back-step-btn:hover { background: #d1d5db; }
 
 /* ===== Сообщения ===== */
 .message {
-padding: 12px;
-border-radius: 6px;
-text-align: center;
-margin-bottom: 20px;
-font-size: 15px;
+    padding: 12px;
+    border-radius: 6px;
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 15px;
 }
 .message.success { background: #d1fae5; color: #065f46; }
 .message.error   { background: #fee2e2; color: #991b1b; }
 
 /* ===== Вспомогательные ===== */
 .hint {
-font-size: 13px;
-color: #6b7280;
-margin: -8px 0 16px;
+    font-size: 13px;
+    color: #6b7280;
+    margin: -8px 0 16px;
 }
 .step-info {
-background: #f3f4f6;
-padding: 10px 14px;
-border-radius: 6px;
-font-size: 14px;
-color: #374151;
-margin-bottom: 18px;
+    background: #f3f4f6;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #374151;
+    margin-bottom: 18px;
 }
 .test-code-note {
-background: #fef3c7;
-border: 1px dashed #f59e0b;
-color: #92400e;
-padding: 10px 14px;
-border-radius: 6px;
-font-size: 14px;
-margin-bottom: 18px;
-text-align: center;
+    background: #fef3c7;
+    border: 1px dashed #f59e0b;
+    color: #92400e;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    margin-bottom: 18px;
+    text-align: center;
 }
 .test-code-note b { font-size: 18px; letter-spacing: 3px; }
 .test-code-note small { display: block; margin-top: 4px; font-size: 11px; color: #a16207; }
 
 .code-input {
-text-align: center;
-font-size: 22px !important;
-letter-spacing: 8px;
-font-family: monospace;
+    text-align: center;
+    font-size: 22px !important;
+    letter-spacing: 8px;
+    font-family: monospace;
 }
 
 /* ===== Личный кабинет ===== */
 .account-card { max-width: 560px; }
 .account-info {
-display: flex;
-flex-direction: column;
-gap: 12px;
-margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
 }
 .info-row {
-display: flex;
-justify-content: space-between;
-padding: 10px 14px;
-background: #f9fafb;
-border-radius: 6px;
-border-left: 4px solid #3b82f6;
-font-size: 15px;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: #f9fafb;
+    border-radius: 6px;
+    border-left: 4px solid #3b82f6;
+    font-size: 15px;
 }
 .info-row .label {
-font-weight: 600;
-color: #374151;
+    font-weight: 600;
+    color: #374151;
 }
 .info-row span:last-child {
-color: #1f2937;
-text-align: right;
-word-break: break-word;
-max-width: 60%;
+    color: #1f2937;
+    text-align: right;
+    word-break: break-word;
+    max-width: 60%;
+}
+
+/* ================================================================
+   АДАПТИВНОСТЬ ПОД МОБИЛЬНЫЕ ЭКРАНЫ (один блок, без дубликатов)
+   ================================================================ */
+@media (max-width: 768px) {
+
+    /* --- Верхний ряд кнопок: скролл + прижатие влево --- */
+    .top-buttons {
+        justify-content: flex-start !important;
+        overflow-x: auto !important;
+        flex-wrap: nowrap !important;
+        padding: 14px 160px 14px 16px !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+    .top-buttons button {
+        flex-shrink: 0 !important;
+        min-width: 110px;
+        white-space: nowrap;
+    }
+
+    /* --- Кнопки авторизации: уменьшаем --- */
+    .auth-buttons {
+        top: 8px !important;
+        right: 8px !important;
+        gap: 6px;
+    }
+    .auth-buttons .account-btn,
+    .auth-buttons .login-btn,
+    .auth-buttons .register-btn,
+    .auth-buttons .logout-btn {
+        padding: 8px 12px !important;
+        font-size: 13px !important;
+    }
+
+    /* --- Кнопка "В главное меню" --- */
+    .back-btn {
+        top: 8px !important;
+        left: 8px !important;
+        padding: 8px 12px !important;
+        font-size: 13px !important;
+    }
+
+    /* --- Панели: уменьшаем высоту --- */
+    .panel {
+        height: 260px;
+    }
+
+    /* --- Регистрация на весь экран --- */
+    .register-container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 50px 0 0 0 !important;
+        padding: 20px 16px !important;
+        border-radius: 0 !important;
+        min-height: calc(100vh - 50px) !important;
+        box-shadow: none !important;
+    }
+    .register-container h1 {
+        font-size: 22px !important;
+        margin-top: 10px !important;
+        margin-bottom: 18px !important;
+    }
+    .register-container label {
+        font-size: 15px !important;
+        margin-bottom: 12px !important;
+    }
+    .register-container input,
+    .register-container select {
+        padding: 12px 14px !important;
+        font-size: 16px !important;
+    }
+    .submit-btn {
+        padding: 14px !important;
+        font-size: 17px !important;
+        margin-top: 12px !important;
+    }
+    .step-indicator {
+        margin-top: 5px !important;
+        margin-bottom: 18px !important;
+    }
+    .message {
+        margin-top: 10px !important;
+    }
+
+    /* --- Личный кабинет тоже на весь экран --- */
+    .account-card {
+        max-width: 100% !important;
+    }
+}
+/* ===== Админка: Список событий ===== */
+.admin-events-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.admin-event-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    border-left: 4px solid #f59e0b; /* Оранжевая полоска */
+}
+
+.admin-event-item strong {
+    color: #1f2937;
+    font-size: 16px;
+}
+
+.admin-event-item small {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.delete-btn {
+    padding: 8px 16px;
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.delete-btn:hover {
+    background: #dc2626;
+}
+
+@media (max-width: 768px) {
+    .admin-event-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+/* ===== Админка: Кнопки управления ===== */
+.admin-event-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.edit-btn {
+    padding: 8px 16px;
+    background: #3b82f6;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.edit-btn:hover {
+    background: #2563eb;
+}
+
+.admin-event-info {
+    flex: 1; /* Чтобы текст занимал всё свободное место, а кнопки прижимались вправо */
+    padding-right: 15px;
+}
+
+@media (max-width: 768px) {
+    .admin-event-actions {
+        width: 100%;
+        justify-content: space-between;
+        margin-top: 10px;
+    }
+}
+/* ===== Динамические задачи в админке ===== */
+.task-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.task-row input[type="text"] {
+    flex: 2;
+    margin-top: 0 !important; /* Перебиваем отступ из общего стиля */
+}
+
+.task-row input[type="number"] {
+    flex: 1;
+    margin-top: 0 !important;
+}
+
+.delete-task-btn {
+    background: #ef4444;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    width: 40px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.delete-task-btn:hover {
+    background: #dc2626;
+}
+
+.add-task-btn {
+    background: #10b981;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+.add-task-btn:hover {
+    background: #059669;
+}
+
+/* ===== Карточки событий на главной ===== */
+.event-card {
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    padding: 30px !important;
+    height: auto !important;
+    min-height: 200px;
+}
+
+.event-card h2 {
+    color: #1f2937;
+    margin-bottom: 15px;
+    font-size: 24px;
+}
+
+.event-meta {
+    display: flex;
+    gap: 20px;
+    background: rgba(0, 0, 0, 0.05);
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    color: #374151;
+    flex-wrap: wrap;
+}
+
+.event-desc {
+    color: #4b5563;
+    font-size: 18px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.event-tasks {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    padding: 15px 20px;
+    border-radius: 8px;
+    width: 100%;
+    border-left: 4px solid #3b82f6;
+}
+
+.event-tasks ul {
+    margin-top: 10px;
+    padding-left: 20px;
+    color: #374151;
+    font-size: 16px;
+    line-height: 1.6;
+}
+/* ===== Динамические задачи в админке ===== */
+.task-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.task-row input[type="text"] {
+    flex: 2;
+    margin-top: 0 !important; /* Перебиваем отступ из общего стиля */
+}
+
+.task-row input[type="number"] {
+    flex: 1;
+    margin-top: 0 !important;
+}
+
+.delete-task-btn {
+    background: #ef4444;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    width: 40px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.delete-task-btn:hover {
+    background: #dc2626;
+}
+
+.add-task-btn {
+    background: #10b981;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+.add-task-btn:hover {
+    background: #059669;
+}
+
+/* ===== Карточки событий на главной ===== */
+.event-card {
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    padding: 30px !important;
+    height: auto !important;
+    min-height: 200px;
+}
+
+.event-card h2 {
+    color: #1f2937;
+    margin-bottom: 15px;
+    font-size: 24px;
+}
+
+.event-meta {
+    display: flex;
+    gap: 20px;
+    background: rgba(0, 0, 0, 0.05);
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    color: #374151;
+    flex-wrap: wrap;
+}
+
+.event-desc {
+    color: #4b5563;
+    font-size: 18px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.event-tasks {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    padding: 15px 20px;
+    border-radius: 8px;
+    width: 100%;
+    border-left: 4px solid #3b82f6;
+}
+
+.event-tasks ul {
+    margin-top: 10px;
+    padding-left: 20px;
+    color: #374151;
+    font-size: 16px;
+    line-height: 1.6;
+}
+/* ===== Список задач на главной ===== */
+.task-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 10px;
+}
+
+.task-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.task-info {
+    display: flex;
+    flex-direction: column;
+    font-size: 16px;
+    color: #1f2937;
+}
+
+.task-info small {
+    color: #6b7280;
+    font-size: 13px;
+    margin-top: 2px;
+}
+
+.join-btn {
+    background: #10b981;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background 0.2s;
+    display: inline-block;
+}
+
+.join-btn:hover {
+    background: #059669;
+}
+
+.joined-badge {
+    background: #d1fae5;
+    color: #065f46;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.full-badge {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Мобильная адаптация для задач */
+@media (max-width: 600px) {
+    .task-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .task-action {
+        width: 100%;
+        margin-top: 5px;
+    }
+    .task-action form {
+        width: 100%;
+    }
+    .join-btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+/* ===== Кнопки отписки и заблокированные состояния ===== */
+.leave-btn {
+    background: #f3f4f6;
+    color: #ef4444;
+    border: 1px solid #ef4444;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+
+.leave-btn:hover {
+    background: #ef4444;
+    color: #fff;
+}
+
+.disabled-badge {
+    background: #f3f4f6;
+    color: #9ca3af;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px dashed #d1d5db;
+    display: inline-block;
 }

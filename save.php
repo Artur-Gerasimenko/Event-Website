@@ -56,6 +56,7 @@ if ($step === 1) {
 }
 
 // ===== ШАГ 2: Email + генерация кода =====
+// ===== ШАГ 2: Email + генерация кода =====
 if ($step === 2) {
     $email = trim($_POST['email'] ?? '');
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -64,7 +65,6 @@ if ($step === 2) {
         exit;
     }
 
-    // Проверим, не зарегистрирован ли уже такой email
     if (emailExists($excelFile, $email)) {
         $_SESSION['reg_error'] = 'Пользователь с такой почтой уже зарегистрирован.';
         header('Location: register.php');
@@ -72,20 +72,24 @@ if ($step === 2) {
     }
 
     $_SESSION['reg_data']['email'] = $email;
-
-    // Генерируем 6-значный код
     $code = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
     $_SESSION['reg_code'] = $code;
 
-    // Отправляем письмо
     $subject = 'Код подтверждения регистрации';
     $body    = "Здравствуйте!\n\nВаш код подтверждения: $code\n\n"
              . "Если вы не регистрировались — просто проигнорируйте это письмо.";
-    $headers = "From: noreply@example.com\r\n"
-             . "Content-Type: text/plain; charset=UTF-8";
-    @mail($email, '=?UTF-8?B?'.base64_encode($subject).'?=', $body, $headers);
+    
+    // Важно: заголовок From должен совпадать с доменом сайта, иначе письмо попадет в спам
+    // Замените your-domain.ru на ваш реальный домен
+    $headers = "From: noreply@your-domain.ru\r\n"
+             . "Reply-To: noreply@your-domain.ru\r\n"
+             . "Content-Type: text/plain; charset=UTF-8\r\n"
+             . "MIME-Version: 1.0\r\n";
 
-    // Сохраняем код в файл (для тестирования на localhost)
+    // Отправляем без символа @
+    mail($email, '=?UTF-8?B?'.base64_encode($subject).'?=', $body, $headers);
+
+    // В любом случае сохраняем в файл для отладки
     file_put_contents(
         $dataDir . '/last_code.txt',
         "Email: $email\nCode: $code\nTime: " . date('Y-m-d H:i:s') . "\n"

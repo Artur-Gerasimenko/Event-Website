@@ -1,0 +1,76 @@
+[
+    {
+        "id": 1796914170,
+        "title": "vfrfhjys drecyst",
+        "description": "zdfkjdfkjk;zjfb",
+        "date": "10.12.2026 15:49"
+    },
+    {
+        "id": 1796914174,
+        "title": "czgzcgn",
+        "description": "cxgnzgn",
+        "date": "10.12.2026 15:49"
+    },
+    {
+        "id": 1796914178,
+        "title": "событие теперь такое",
+        "description": "не нужны люди",
+        "date": "10.12.2026 15:49"
+    },
+    {
+        "id": 1796914633,
+        "title": "день победы",
+        "description": "день победы",
+        "event_date": "2026-12-11",
+        "event_time": "12:59",
+        "location": "дгту",
+        "tasks": [
+            {
+                "name": "на входе",
+                "count": 5,
+                "joined": [
+                    "arturcedjs@gmail.com",
+                    "arturatest56@gmail.com"
+                ]
+            },
+            {
+                "name": "работа с людьми",
+                "count": 10,
+                "joined": [
+                    "arturcedjs@gmail.com"
+                ]
+            }
+        ],
+        "created_at": "10.12.2026 15:57"
+    },
+    {
+        "id": 1796915585,
+        "title": "макаронный день",
+        "description": "бла",
+        "event_date": "2026-12-25",
+        "event_time": "00:00",
+        "location": "дгту",
+        "tasks": [
+            {
+                "name": "на входе",
+                "count": 10,
+                "joined": [
+                    "arturatest56@gmail.com",
+                    "arturcedjs@gmail.com",
+                    "blabla@gmail.com"
+                ]
+            },
+            {
+                "name": "внутри",
+                "count": 98,
+                "joined": []
+            },
+            {
+                "name": "в туалете",
+                "count": 46,
+                "joined": []
+            }
+        ],
+        "created_at": "10.12.2026 16:13"
+    }
+]

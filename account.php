@@ -16,7 +16,7 @@ $data = $_SESSION['user_data'];
 <body>
 
 <a href="index.php" class="back-btn">← В главное меню</a>
-<a href="logout.php" class="register-btn">Выйти</a>
+
 
 <div class="register-container account-card">
     <h1>👤 Личный кабинет</h1>

@@ -78,55 +78,39 @@ if ($success) {
         </form>
 
     <?php elseif ($step === 2): ?>
-        <!-- ШАГ 2: Email -->
-        <form id="regForm2" action="save.php" method="POST">
-            <input type="hidden" name="step" value="2">
+    <!-- ШАГ 2: Email -->
+    <form id="regForm2" action="save.php" method="POST">
+        <input type="hidden" name="step" value="2">
 
-            <p class="step-info">
-                Заполненные данные: <b><?= htmlspecialchars($regData['name'] ?? '') ?>
-                <?= htmlspecialchars($regData['surname'] ?? '') ?></b>,
-                возраст <?= htmlspecialchars($regData['age'] ?? '') ?>,
-                <?= htmlspecialchars($regData['faculty'] ?? '') ?> /
-                <?= htmlspecialchars($regData['department'] ?? '') ?>
-            </p>
+        <label>Электронная почта:
+            <input type="email" name="email" required placeholder="example@mail.ru">
+        </label>
+        <p class="hint">На эту почту будет отправлен 6-значный код подтверждения.</p>
 
-            <label>Электронная почта:
-                <input type="email" name="email" required placeholder="example@mail.ru">
-            </label>
-            <p class="hint">На эту почту будет отправлен 6-значный код подтверждения.</p>
-
-            <div class="form-buttons">
-                <button type="submit" name="action" value="next" class="submit-btn">Далее →</button>
-                <button type="submit" name="action" value="back" class="back-step-btn">← Назад</button>
-            </div>
-        </form>
+        <div class="form-buttons">
+            <button type="submit" name="action" value="next" class="submit-btn">Далее →</button>
+            <button type="submit" name="action" value="back" class="back-step-btn">← Назад</button>
+        </div>
+    </form>
 
     <?php elseif ($step === 3): ?>
-        <!-- ШАГ 3: Ввод кода -->
-        <form id="regForm3" action="save.php" method="POST">
-            <input type="hidden" name="step" value="3">
-
-            <p class="step-info">
-                Код отправлен на <b><?= htmlspecialchars($regData['email'] ?? '') ?></b>.
-                Введите 6 цифр из письма.
-            </p>
-
-            <!-- Для тестирования на localhost (почта может не дойти) -->
-            <div class="test-code-note">
-                🔧 Тестовый режим: ваш код — <b><?= htmlspecialchars($_SESSION['reg_code'] ?? '------') ?></b>
-                <br><small>(в реальной системе показывался бы только в письме)</small>
-            </div>
-
-            <label>Код подтверждения:
-                <input type="text" name="code" maxlength="6" pattern="\d{6}"
-                       required placeholder="000000" class="code-input">
-            </label>
-
-            <div class="form-buttons">
-                <button type="submit" name="action" value="next" class="submit-btn">Проверить</button>
-                <button type="submit" name="action" value="back" class="back-step-btn">← Назад</button>
-            </div>
-        </form>
+    <!-- ШАГ 3: Ввод кода -->
+    <form id="regForm3" action="save.php" method="POST">
+        
+        <input type="hidden" name="step" value="3">
+        <p class="step-info">
+            Код отправлен на <b><?= htmlspecialchars($regData['email'] ?? '') ?></b>.
+            Введите 6 цифр из письма.
+        </p>
+        <label>Код подтверждения:
+            <input type="text" name="code" maxlength="6" pattern="\d{6}"
+                   required placeholder="000000" class="code-input">
+        </label>
+        <div class="form-buttons">
+            <button type="submit" name="action" value="next" class="submit-btn">Проверить</button>
+            <button type="submit" name="action" value="back" class="back-step-btn">← Назад</button>
+        </div>
+    </form>
 
     <?php elseif ($step === 4): ?>
         <!-- ШАГ 4: Пароль -->
