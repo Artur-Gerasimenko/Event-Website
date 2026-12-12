@@ -1,9 +1,8 @@
 <?php
 session_start();
+require_once 'db.php';
 
-if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== true) {
-    die('Доступ запрещен.');
-}
+if (!isset($_SESSION['is_admin'])) die('Доступ запрещен.');
 
 $id = $_POST['id'] ?? '';
 $title = trim($_POST['title'] ?? '');
@@ -11,67 +10,54 @@ $description = trim($_POST['description'] ?? '');
 $event_date = trim($_POST['event_date'] ?? '');
 $event_time = trim($_POST['event_time'] ?? '');
 $location = trim($_POST['location'] ?? '');
-$category_id = trim($_POST['category_id'] ?? ''); // Получаем ID новой вкладки
+$category_id = !empty($_POST['category_id']) ? (int)$_POST['category_id'] : null;
+$points = (int)($_POST['points'] ?? 0);
 
-if ($id !== '' && $title !== '' && $event_date !== '') {
-    $eventsFile = __DIR__ . '/data/events.json';
-    
-    if (file_exists($eventsFile)) {
-        $events = json_decode(file_get_contents($eventsFile), true) ?: [];
-        
-        // Находим старое событие, чтобы сохранить записавшихся
-        $oldTasks = [];
-        foreach ($events as $e) {
-            if ($e['id'] == $id) {
-                $oldTasks = $e['tasks'] ?? [];
-                break;
-            }
+if ($id && $title && $event_date) {
+    try {
+        // 1. Обновляем основные данные
+        $stmt = $pdo->prepare("UPDATE events SET category_id=?, title=?, description=?, event_date=?, event_time=?, location=?, points=? WHERE id=?");
+        $stmt->execute([$category_id, $title, $description, $event_date, $event_time, $location, $points, $id]);
+
+        // 2. Запоминаем, кто был записан на старые задачи (по названию задачи)
+        $oldJoined = [];
+        $stmt = $pdo->prepare("SELECT et.name, ut.user_id FROM event_tasks et LEFT JOIN user_tasks ut ON et.id = ut.task_id WHERE et.event_id = ?");
+        $stmt->execute([$id]);
+        while ($row = $stmt->fetch()) {
+            if ($row['user_id']) $oldJoined[$row['name']][] = $row['user_id'];
         }
 
-        // Сборка новых задач
-        $tasks = [];
+        // 3. Удаляем старые задачи (записи из user_tasks удалятся автоматически благодаря ON DELETE CASCADE)
+        $stmt = $pdo->prepare("DELETE FROM event_tasks WHERE event_id = ?");
+        $stmt->execute([$id]);
+
+        // 4. Вставляем новые задачи и восстанавливаем записавшихся
         $task_names = $_POST['task_name'] ?? [];
         $task_counts = $_POST['task_count'] ?? [];
+        $stmtTask = $pdo->prepare("INSERT INTO event_tasks (event_id, name, max_count) VALUES (?, ?, ?)");
+        $stmtUserTask = $pdo->prepare("INSERT INTO user_tasks (user_id, task_id) VALUES (?, ?)");
 
         for ($i = 0; $i < count($task_names); $i++) {
-            if (trim($task_names[$i]) !== '' && !empty($task_counts[$i])) {
-                $newTaskName = trim($task_names[$i]);
-                $joinedUsers = []; 
+            $taskName = trim($task_names[$i]);
+            $taskCount = (int)($task_counts[$i] ?? 0);
 
-                // Переносим записавшихся, если название задачи не менялось
-                foreach ($oldTasks as $oldTask) {
-                    if ($oldTask['name'] === $newTaskName) {
-                        $joinedUsers = $oldTask['joined'] ?? [];
-                        break;
+            if ($taskName !== '' && $taskCount > 0) {
+                $stmtTask->execute([$id, $taskName, $taskCount]);
+                $newTaskId = $pdo->lastInsertId();
+
+                if (isset($oldJoined[$taskName])) {
+                    foreach ($oldJoined[$taskName] as $userId) {
+                        if ($taskCount > 0) {
+                            $stmtUserTask->execute([$userId, $newTaskId]);
+                            $taskCount--;
+                        }
                     }
                 }
-
-                $tasks[] = [
-                    'name' => $newTaskName,
-                    'count' => (int)$task_counts[$i],
-                    'joined' => $joinedUsers 
-                ];
             }
         }
-        
-        // Обновляем событие
-        foreach ($events as &$event) {
-            if ($event['id'] == $id) {
-                $event['title'] = $title;
-                $event['description'] = $description;
-                $event['event_date'] = $event_date;
-                $event['event_time'] = $event_time;
-                $event['location'] = $location;
-                $event['tasks'] = $tasks;
-                $event['category_id'] = $category_id; // <--- ГЛАВНАЯ СТРОКА: обновляем вкладку
-                break;
-            }
-        }
-        unset($event);
-        
-        file_put_contents($eventsFile, json_encode($events, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    } catch (PDOException $e) {
+        die("Ошибка при обновлении: " . $e->getMessage());
     }
 }
-
 header('Location: admin.php');
 exit;

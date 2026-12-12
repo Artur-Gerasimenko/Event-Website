@@ -1,5 +1,7 @@
 <?php
 session_start();
+require_once 'db.php';
+
 $isLoggedIn = isset($_SESSION['user_email']);
 $isAdmin    = isset($_SESSION['is_admin']) && $_SESSION['is_admin'] === true;
 $userName   = $_SESSION['user_name'] ?? '';
@@ -10,14 +12,11 @@ unset($_SESSION['join_message']);
 
 $categoryId = $_GET['id'] ?? null;
 
-$menuFile = __DIR__ . '/data/menu.json';
-$menu = [];
-$currentCategoryName = 'Все мероприятия';
+// Получаем меню ИЗ БАЗЫ ДАННЫХ
+$menu = $pdo->query("SELECT * FROM menu_tabs ORDER BY id ASC")->fetchAll();
 
-if (file_exists($menuFile)) {
-    $menu = json_decode(file_get_contents($menuFile), true) ?: [];
-}
-
+// Ищем название текущей вкладки
+$currentCategoryName = 'Раздел';
 foreach ($menu as $m) {
     if ($m['id'] == $categoryId) {
         $currentCategoryName = $m['title'];
@@ -25,24 +24,49 @@ foreach ($menu as $m) {
     }
 }
 
-$eventsFile = __DIR__ . '/data/events.json';
-$events = [];
-if (file_exists($eventsFile)) {
-    $json = file_get_contents($eventsFile);
-    $events = json_decode($json, true) ?: [];
+// Получаем ID текущего пользователя
+$currentUserId = null;
+if ($isLoggedIn) {
+    $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
+    $stmt->execute([$userEmail]);
+    $u = $stmt->fetch();
+    if ($u) $currentUserId = $u['id'];
 }
 
-if ($categoryId !== null) {
-    $events = array_filter($events, function($e) use ($categoryId) {
-        return ($e['category_id'] ?? '') == $categoryId;
-    });
+// Получаем события ТОЛЬКО для этой вкладки ИЗ БАЗЫ ДАННЫХ
+$stmt = $pdo->prepare("SELECT * FROM events WHERE category_id = ? ORDER BY id DESC");
+$stmt->execute([$categoryId]);
+$events = $stmt->fetchAll();
+
+// Подтягиваем задачи и записавшихся
+foreach ($events as &$event) {
+    $stmtTasks = $pdo->prepare("
+        SELECT t.*, 
+        (SELECT COUNT(*) FROM user_tasks ut WHERE ut.task_id = t.id) as joined_count
+        FROM event_tasks t WHERE t.event_id = ?
+    ");
+    $stmtTasks->execute([$event['id']]);
+    $event['tasks'] = $stmtTasks->fetchAll();
+    
+    $event['user_joined_task'] = null;
+    if ($currentUserId) {
+        foreach ($event['tasks'] as $task) {
+            $stmtCheck = $pdo->prepare("SELECT id FROM user_tasks WHERE user_id = ? AND task_id = ?");
+            $stmtCheck->execute([$currentUserId, $task['id']]);
+            if ($stmtCheck->fetch()) {
+                $event['user_joined_task'] = $task['id'];
+                break;
+            }
+        }
+    }
 }
+unset($event);
 ?>
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title><?= htmlspecialchars($currentCategoryName) ?> - Мероприятия</title>
+<title><?= htmlspecialchars($currentCategoryName) ?></title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -61,10 +85,11 @@ if ($categoryId !== null) {
 <?php endif; ?>
 </div>
 
-<!-- Динамическое меню -->
+<!-- Меню: Все + вкладки из БД -->
 <div class="top-buttons">
+    <a href="index.php" class="nav-link">Все</a>
     <?php foreach ($menu as $item): ?>
-        <a href="<?= $item['id'] === 'home' ? 'index.php' : 'category.php?id=' . htmlspecialchars($item['id']) ?>" 
+        <a href="category.php?id=<?= htmlspecialchars($item['id']) ?>" 
            class="nav-link <?= $categoryId == $item['id'] ? 'active-tab' : '' ?>">
             <?= htmlspecialchars($item['title']) ?>
         </a>
@@ -83,13 +108,16 @@ if ($categoryId !== null) {
     <?php if (empty($events)): ?>
         <div class="panel">В этой вкладке пока нет мероприятий</div>
     <?php else: ?>
-        <?php foreach (array_reverse($events) as $event): ?>
+        <?php foreach ($events as $event): ?>
             <div class="panel event-card">
                 <h2><?= htmlspecialchars($event['title']) ?></h2>
                 
                 <div class="event-meta">
-                    <span>📅 <b><?= htmlspecialchars($event['event_date'] ?? '') ?></b> в <b><?= htmlspecialchars($event['event_time'] ?? '') ?></b></span>
+                    <span>📅 <b><?= htmlspecialchars($event['event_date'] ?? '') ?></b> в <b><?= htmlspecialchars(substr($event['event_time'] ?? '', 0, 5)) ?></b></span>
                     <span>📍 <?= htmlspecialchars($event['location'] ?? '') ?></span>
+                    <?php if (!empty($event['points'])): ?>
+                        <span>💎 <b><?= (int)$event['points'] ?></b> баллов</span>
+                    <?php endif; ?>
                 </div>
 
                 <p class="event-desc"><?= nl2br(htmlspecialchars($event['description'])) ?></p>
@@ -97,28 +125,16 @@ if ($categoryId !== null) {
                 <?php if (!empty($event['tasks'])): ?>
                     <div class="event-tasks">
                         <p><b>Требуются участники:</b></p>
-                        <?php 
-                        $userJoinedTaskIndex = null;
-                        if ($isLoggedIn) {
-                            foreach ($event['tasks'] as $i => $t) {
-                                if (in_array($userEmail, $t['joined'] ?? [])) {
-                                    $userJoinedTaskIndex = $i;
-                                    break;
-                                }
-                            }
-                        }
-                        ?>
                         <ul class="task-list">
-                            <?php foreach ($event['tasks'] as $index => $task): ?>
+                            <?php foreach ($event['tasks'] as $task): ?>
                                 <?php 
-                                    $joined = $task['joined'] ?? [];
-                                    $spotsLeft = (int)$task['count'] - count($joined);
-                                    $isThisTaskJoined = ($userJoinedTaskIndex === $index);
+                                    $spotsLeft = (int)$task['max_count'] - (int)$task['joined_count'];
+                                    $isThisTaskJoined = ($event['user_joined_task'] == $task['id']);
                                 ?>
                                 <li class="task-item">
                                     <div class="task-info">
                                         <span><?= htmlspecialchars($task['name']) ?></span>
-                                        <small>(Осталось мест: <b><?= $spotsLeft ?></b> из <?= (int)$task['count'] ?>)</small>
+                                        <small>(Осталось мест: <b><?= $spotsLeft ?></b> из <?= (int)$task['max_count'] ?>)</small>
                                     </div>
                                     
                                     <div class="task-action">
@@ -128,19 +144,18 @@ if ($categoryId !== null) {
                                             <div style="display:flex; gap:8px; align-items:center;">
                                                 <span class="joined-badge">✅ Вы записаны</span>
                                                 <form action="leave_event.php" method="POST" onsubmit="return confirm('Вы уверены, что хотите отписаться?');">
-                                                    <input type="hidden" name="event_id" value="<?= htmlspecialchars($event['id']) ?>">
-                                                    <input type="hidden" name="task_index" value="<?= $index ?>">
+                                                    <input type="hidden" name="task_id" value="<?= $task['id'] ?>">
                                                     <button type="submit" class="leave-btn">Отписаться</button>
                                                 </form>
                                             </div>
-                                        <?php elseif ($userJoinedTaskIndex !== null): ?>
+                                        <?php elseif ($event['user_joined_task'] !== null): ?>
                                             <span class="disabled-badge">Вы уже заняты в другой задаче</span>
                                         <?php elseif ($spotsLeft <= 0): ?>
                                             <span class="full-badge">Мест нет</span>
                                         <?php else: ?>
                                             <form action="join_event.php" method="POST">
                                                 <input type="hidden" name="event_id" value="<?= htmlspecialchars($event['id']) ?>">
-                                                <input type="hidden" name="task_index" value="<?= $index ?>">
+                                                <input type="hidden" name="task_id" value="<?= $task['id'] ?>">
                                                 <button type="submit" class="join-btn">Записаться</button>
                                             </form>
                                         <?php endif; ?>

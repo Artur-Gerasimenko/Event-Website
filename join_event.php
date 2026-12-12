@@ -1,69 +1,54 @@
 <?php
 session_start();
+require_once 'db.php';
 
 if (!isset($_SESSION['user_email'])) {
     header('Location: login.php');
     exit;
 }
 
-$user_email = $_SESSION['user_email'];
-$eventId    = $_POST['event_id'] ?? '';
-$taskIndex  = $_POST['task_index'] ?? '';
+$eventId = $_POST['event_id'] ?? '';
+$taskId = $_POST['task_id'] ?? ''; // Внимание: теперь мы передаем task_id, а не index!
 
-if ($eventId === '' || $taskIndex === '') {
-    header('Location: index.php');
-    exit;
-}
+// Получаем ID пользователя
+$stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
+$stmt->execute([$_SESSION['user_email']]);
+$user = $stmt->fetch();
+if (!$user) die('Пользователь не найден.');
 
-$eventsFile = __DIR__ . '/data/events.json';
+$userId = $user['id'];
 
-if (file_exists($eventsFile)) {
-    $events = json_decode(file_get_contents($eventsFile), true) ?: [];
-    $success = false;
-    $error = '';
-
-    foreach ($events as &$event) {
-        if ($event['id'] == $eventId) {
-            
-            // ПРОВЕРКА: не записан ли пользователь уже на другую задачу этого события?
-            $alreadyJoined = false;
-            foreach ($event['tasks'] as $t) {
-                if (in_array($user_email, $t['joined'] ?? [])) {
-                    $alreadyJoined = true;
-                    break;
-                }
-            }
-
-            if ($alreadyJoined) {
-                $error = 'Вы уже записаны на одну из задач этого мероприятия. Сначала отпишитесь от нее.';
-            } else {
-                // Если не записан — проверяем выбранную задачу
-                if (isset($event['tasks'][$taskIndex])) {
-                    $task = &$event['tasks'][$taskIndex];
-                    
-                    if (!isset($task['joined'])) {
-                        $task['joined'] = [];
-                    }
-
-                    if (count($task['joined']) >= $task['count']) {
-                        $error = 'К сожалению, свободных мест больше нет.';
-                    } else {
-                        $task['joined'][] = $user_email;
-                        $success = true;
-                    }
-                }
-            }
-            break;
-        }
+try {
+    // Проверка: не записан ли он на другую задачу этого события?
+    $stmt = $pdo->prepare("
+        SELECT ut.id FROM user_tasks ut 
+        JOIN event_tasks et ON ut.task_id = et.id 
+        WHERE ut.user_id = ? AND et.event_id = ?
+    ");
+    $stmt->execute([$userId, $eventId]);
+    if ($stmt->fetch()) {
+        $_SESSION['join_message'] = ['type' => 'error', 'text' => 'Вы уже записаны на другую задачу этого мероприятия.'];
+        header('Location: index.php');
+        exit;
     }
-    unset($event, $task);
 
-    if ($success) {
-        file_put_contents($eventsFile, json_encode($events, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-        $_SESSION['join_message'] = ['type' => 'success', 'text' => 'Вы успешно записались на задачу!'];
+    // Проверка: есть ли свободные места?
+    $stmt = $pdo->prepare("
+        SELECT max_count, (SELECT COUNT(*) FROM user_tasks WHERE task_id = event_tasks.id) as joined 
+        FROM event_tasks WHERE id = ?
+    ");
+    $stmt->execute([$taskId]);
+    $task = $stmt->fetch();
+    
+    if ($task['joined'] >= $task['max_count']) {
+        $_SESSION['join_message'] = ['type' => 'error', 'text' => 'Свободных мест нет.'];
     } else {
-        $_SESSION['join_message'] = ['type' => 'error', 'text' => $error ?: 'Произошла ошибка при записи.'];
+        $stmt = $pdo->prepare("INSERT INTO user_tasks (user_id, task_id) VALUES (?, ?)");
+        $stmt->execute([$userId, $taskId]);
+        $_SESSION['join_message'] = ['type' => 'success', 'text' => 'Вы успешно записались!'];
     }
+} catch (PDOException $e) {
+    $_SESSION['join_message'] = ['type' => 'error', 'text' => 'Ошибка записи.'];
 }
 
 header('Location: index.php');
